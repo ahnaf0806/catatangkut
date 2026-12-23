@@ -7,6 +7,7 @@ use App\Http\Requests\StoreLaporanRequest;
 use App\Models\LaporanPemesanan;
 use App\Models\Layanan;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
 class LaporanController extends Controller
@@ -15,6 +16,7 @@ class LaporanController extends Controller
     public function create(string $layananSlug)
     {
         $layanan = Layanan::bySlug($layananSlug)->firstOrFail();
+
         return view('laporan.create', compact('layanan'));
     }
 
@@ -36,6 +38,7 @@ class LaporanController extends Controller
     public function show(LaporanPemesanan $laporan)
     {
         $laporan->load(['layanan', 'user']);
+
         return view('laporan.show', compact('laporan'));
     }
 
@@ -43,6 +46,7 @@ class LaporanController extends Controller
     public function edit(LaporanPemesanan $laporan)
     {
         $laporan->load('layanan');
+
         return view('laporan.edit', compact('laporan'));
     }
 
@@ -72,14 +76,43 @@ class LaporanController extends Controller
     {
         $layanan = Layanan::bySlug($slug)->firstOrFail();
 
+        $validated = $request->validate([
+            'periode' => 'nullable|in:bulanan,tahunan',
+            'year' => 'nullable|integer|min:2000|max:2100',
+            'month' => 'nullable|required_if:periode,bulanan|integer|min:1|max:12',
+            'status' => ['nullable', Rule::in(LaporanPemesanan::STATUS_OPTIONS)],
+            'search' => 'nullable|string|max:100',
+        ]);
+
+        // Default tahunan agar tautan lama (tanpa parameter periode) tetap berfungsi
+        $periode = $validated['periode'] ?? 'tahunan';
+        $year = (int) ($validated['year'] ?? now()->year);
+        $month = $periode === 'bulanan' ? (int) $validated['month'] : null;
+
         $filters = [
-            'search' => $request->get('search'),
-            'status' => $request->get('status'),
-            'year'   => $request->get('year'),
+            'search' => $validated['search'] ?? null,
+            'status' => $validated['status'] ?? null,
+            'year' => $year,
+            'month' => $month,
         ];
 
-        $namaFile = 'Laporan-' . $layanan->slug . '-' . now()->format('Ymd-His') . '.xlsx';
+        $periodeLabel = $periode === 'bulanan'
+            ? $this->namaBulan($month).'-'.$year
+            : 'Tahun-'.$year;
+
+        $namaFile = 'Laporan-'.$layanan->slug.'-'.$periodeLabel.'.xlsx';
 
         return Excel::download(new LaporanExport($layanan, $filters), $namaFile);
+    }
+
+    // Nama bulan Indonesia untuk penamaan file ekspor
+    private function namaBulan(int $bulan): string
+    {
+        return [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
+            4 => 'April', 5 => 'Mei', 6 => 'Juni',
+            7 => 'Juli', 8 => 'Agustus', 9 => 'September',
+            10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ][$bulan];
     }
 }

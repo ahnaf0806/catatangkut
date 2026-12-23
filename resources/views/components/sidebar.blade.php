@@ -1,6 +1,6 @@
 <div class="sidebar">
     <div class="logo-area">
-        <i class="bi bi-bus-front-fill"></i> Dishub Surakarta
+        <i class="bi bi-bus-front-fill"></i> {{ config('app.name') }}
     </div>
 
     <nav class="nav flex-column">

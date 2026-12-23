@@ -69,8 +69,10 @@
 
                             <div class="col-md-4">
                                 <label class="form-label fw-semibold small">Jam Berangkat</label>
-                                <input type="time" name="jam_berangkat" class="form-control @error('jam_berangkat') is-invalid @enderror" value="{{ old('jam_berangkat', $laporan->jam_berangkat) }}">
-                                @error('jam_berangkat') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <input type="time"
+                                    name="jam_berangkat"
+                                    class="form-control @error('jam_berangkat') is-invalid @enderror"
+                                    value="{{ old('jam_berangkat', $laporan->jam_berangkat ? \Carbon\Carbon::parse($laporan->jam_berangkat)->format('H:i') : '') }}">
                             </div>
 
                             <div class="col-md-6">

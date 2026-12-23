@@ -13,21 +13,26 @@ class LaporanService
         $query = LaporanPemesanan::with(['layanan', 'user'])
             ->where('layanan_id', $layananId);
 
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function (Builder $q) use ($search) {
                 $q->where('nama_pemesan', 'like', "%{$search}%")
-                  ->orWhere('instansi', 'like', "%{$search}%")
-                  ->orWhere('kode_laporan', 'like', "%{$search}%");
+                    ->orWhere('instansi', 'like', "%{$search}%")
+                    ->orWhere('kode_laporan', 'like', "%{$search}%");
             });
         }
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
-        if (!empty($filters['year'])) {
+        if (! empty($filters['year'])) {
             $query->whereYear('tanggal_pemesanan', $filters['year']);
+        }
+
+        // BARU: filter bulan (dipakai saat ekspor bulanan)
+        if (! empty($filters['month'])) {
+            $query->whereMonth('tanggal_pemesanan', $filters['month']);
         }
 
         return $query->latest('tanggal_pemesanan');
@@ -46,7 +51,7 @@ class LaporanService
             $query->whereYear('tanggal_pemesanan', $year);
         }
 
-        $counts = $query->selectRaw("status, COUNT(*) as total")
+        $counts = $query->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status')
             ->toArray();
@@ -70,4 +75,3 @@ class LaporanService
         return $years ?: [now()->year];
     }
 }
-

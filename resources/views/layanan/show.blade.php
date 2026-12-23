@@ -28,11 +28,84 @@
                     <i class="bi bi-plus-lg"></i> Tambah Laporan
                 </a>
 
-                <a href="{{ route('laporan.export.excel', [$layanan->slug, 'search' => request('search'), 'status' => request('status'), 'year' => $year]) }}"
-                    class="btn btn-outline-success d-flex align-items-center gap-2"
-                    style="border-radius: 10px;">
+                {{-- Dropdown Ekspor Excel: Bulanan & Tahunan --}}
+                <div class="dropdown">
+                    <button class="btn btn-outline-success d-flex align-items-center gap-2 dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            data-bs-auto-close="outside"
+                            aria-expanded="false"
+                            style="border-radius: 10px;">
                         <i class="bi bi-file-earmark-excel"></i> Ekspor Excel
-                </a>
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-3"
+                        style="min-width: 300px; border-radius: 14px;">
+
+                        <h6 class="fw-bold mb-1" style="font-size: 14px;">Pilih Periode Ekspor</h6>
+                        <p class="text-muted mb-3" style="font-size: 12px;">
+                            Hasil ekspor tetap mengikuti filter pencarian &amp; status yang aktif.
+                        </p>
+
+                        {{-- ===== EKSPOR TAHUNAN ===== --}}
+                        <form method="GET" action="{{ route('laporan.export.excel', $layanan->slug) }}" class="mb-2">
+                            <input type="hidden" name="periode" value="tahunan">
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                            <input type="hidden" name="status" value="{{ request('status') }}">
+
+                            <label class="form-label small fw-semibold text-muted mb-1">Tahunan</label>
+                            <select name="year" class="form-select form-select-sm mb-2" style="border-radius: 10px;">
+                                @foreach ($availableYears as $y)
+                                    <option value="{{ $y }}" {{ $y == $year ? 'selected' : '' }}>{{ $y }}</option>
+                                @endforeach
+                            </select>
+
+                            <button type="submit" class="btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+                                    style="border-radius: 10px;">
+                                <i class="bi bi-download"></i> Unduh Tahunan
+                            </button>
+                        </form>
+
+                        <hr class="my-2" style="border-color: #E7ECF3;">
+
+                        {{-- ===== EKSPOR BULANAN ===== --}}
+                        <form method="GET" action="{{ route('laporan.export.excel', $layanan->slug) }}">
+                            <input type="hidden" name="periode" value="bulanan">
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                            <input type="hidden" name="status" value="{{ request('status') }}">
+
+                            <label class="form-label small fw-semibold text-muted mb-1">Bulanan</label>
+                            <div class="d-flex gap-2 mb-2">
+                                <select name="month" class="form-select form-select-sm" style="border-radius: 10px;" required>
+                                    @php
+                                        $bulanList = [
+                                            1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
+                                            4 => 'April', 5 => 'Mei', 6 => 'Juni',
+                                            7 => 'Juli', 8 => 'Agustus', 9 => 'September',
+                                            10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+                                        ];
+                                    @endphp
+                                    @foreach ($bulanList as $angka => $namaBulan)
+                                        <option value="{{ $angka }}" {{ $angka == now()->month ? 'selected' : '' }}>
+                                            {{ $namaBulan }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                <select name="year" class="form-select form-select-sm" style="border-radius: 10px; max-width: 95px;">
+                                    @foreach ($availableYears as $y)
+                                        <option value="{{ $y }}" {{ $y == $year ? 'selected' : '' }}>{{ $y }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+                                    style="border-radius: 10px;">
+                                <i class="bi bi-download"></i> Unduh Bulanan
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
         @else
             <div class="alert alert-info mb-0 py-2 px-3"

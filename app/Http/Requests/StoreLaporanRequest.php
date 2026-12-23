@@ -19,13 +19,12 @@ class StoreLaporanRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->filled('jam_berangkat')) {
-            $jam = str_replace('.', ':', trim((string) $this->input('jam_berangkat')));
+            $nilai = (string) $this->input('jam_berangkat');
 
-            if (preg_match('/^(\d{1,2}):(\d{2})$/', $jam, $m)) {
-                $jam = sprintf('%02d:%02d', (int) $m[1], (int) $m[2]);
+            // Browser mengirim HH:MM:SS (mis. 09:00:00) → potong menjadi HH:MM
+            if (preg_match('/^(\d{2}:\d{2}):\d{2}$/', $nilai, $cocok)) {
+                $this->merge(['jam_berangkat' => $cocok[1]]);
             }
-
-            $this->merge(['jam_berangkat' => $jam]);
         }
     }
 
