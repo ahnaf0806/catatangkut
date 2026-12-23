@@ -187,13 +187,44 @@
             responsive: true,
             maintainAspectRatio: true,
             plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: '#172B4D',
-                    padding: 12,
-                    cornerRadius: 8,
+    legend: { display: false },
+    tooltip: {
+        backgroundColor: '#172B4D',
+        padding: 12,
+        cornerRadius: 8,
+        callbacks: {
+            afterLabel: function(context) {
+                // 1. Ambil posisi bulan saat ini dan data angkanya
+                const i = context.dataIndex;
+                const data = context.dataset.data;
+
+                // 2. Jika ini bulan pertama (Januari), tidak ada pembanding
+                if (i === 0) return '📊 Data awal tahun';
+
+                const sekarang = data[i];
+                const sebelumnya = data[i - 1];
+
+                // 3. Cegah error jika bulan sebelumnya nilainya 0
+                if (sebelumnya === 0) {
+                    return sekarang > 0 ? '🟢 Naik dari 0' : '⚪ Tetap 0';
                 }
-            },
+
+                // 4. Hitung persentase: ((sekarang - sebelumnya) / sebelumnya) * 100
+                const persen = ((sekarang - sebelumnya) / sebelumnya) * 100;
+                const angka = Math.abs(persen).toFixed(1); // Ambil 1 angka di belakang koma
+
+                // 5. Tentukan pesan berdasarkan naik atau turun
+                if (persen > 0) {
+                    return `🟢 Naik ${angka}% dari bulan lalu`;
+                } else if (persen < 0) {
+                    return `🔴 Turun ${angka}% dari bulan lalu`;
+                } else {
+                    return `⚪ Tetap sama (0%)`;
+                }
+            }
+        }
+    }
+},
             scales: {
                 y: {
                     beginAtZero: true,
