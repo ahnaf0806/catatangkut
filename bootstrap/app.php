@@ -12,11 +12,16 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
-        $middleware->trustProxies(at: '*');
-
-        // middleware lain yang sudah ada biarkan saja
+        ->withMiddleware(function (Middleware $middleware) {
+          $middleware->alias([
+        'isAdmin' => IsAdmin::class,
+    ]);
     })
+    ->withMiddleware(function (Middleware $middleware) {
+    $middleware->trustProxies(at: '*');
+
+    // middleware lain yang sudah ada biarkan saja
+})
     ->withExceptions(function (Exceptions $exceptions): void {
         // $exceptions->shouldRenderJsonWhen(
         //     fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
