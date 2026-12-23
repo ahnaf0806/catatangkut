@@ -75,11 +75,7 @@
                             </div>
 
                             <div class="col-md-6">
-                               {{-- <!-- DEBUG: Slug saat ini adalah: {{ $layanan->slug }} --> --}}
-                                <div class="alert alert-info py-1 px-2 mb-2 small">
-                                    <i class="bi bi-info-circle"></i> Sistem membaca slug layanan sebagai: <strong>{{ $layanan->slug }}</strong>
-                                </div>
-                                   <label class="form-label fw-semibold small">Pilih Rute <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold small">Pilih Rute <span class="text-danger">*</span></label>
                                 <select name="rute" id="select_rute" class="form-select @error('rute') is-invalid @enderror" required>
                                     <option value="">-- Pilih Rute --</option>
                                     @foreach (\App\Models\LaporanPemesanan::getRuteBySlug($layanan->slug) as $rute)
